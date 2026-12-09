@@ -35,8 +35,8 @@ export default defineConfig({
         transformerTwoslash({
           twoslashOptions: {
             compilerOptions: {
-              jsx: 4,
-              moduleResolution: 100,
+              jsx: 'react-jsx',
+              moduleResolution: 'bundler',
             },
           },
         }),
