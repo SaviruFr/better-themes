@@ -44,7 +44,7 @@ icon: Sparkles
 In `pages/_layout.tsx`, wrap your app with `ThemeProvider`:
 
 ```tsx title="pages/_layout.tsx"
-import { ThemeProvider } from "better-themes/rsc";
+import { ThemeProvider } from "better-themes";
 import type { ReactNode } from "react";
 
 type RootLayoutProps = { children: ReactNode };
@@ -65,7 +65,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 }
 ```
 
-**Note:** Waku uses React Server Components, so use the `/rsc` export.
 </Step>
 
 <Step>
@@ -74,7 +73,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 ```tsx title="components/theme-switcher.tsx"
 "use client";
 
-import { useTheme } from "better-themes/rsc";
+import { useTheme } from "better-themes";
 import { useEffect, useState } from "react";
 
 export function ThemeSwitcher() {
@@ -102,7 +101,7 @@ export function ThemeSwitcher() {
 ## Complete Example
 
 ```tsx title="pages/_layout.tsx"
-import { ThemeProvider } from "better-themes/rsc";
+import { ThemeProvider } from "better-themes";
 import type { ReactNode } from "react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
@@ -127,7 +126,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 
 ## Notes
 
-- Use `better-themes/rsc` for Waku (React Server Components)
 - Add `suppressHydrationWarning` to the `<html>` tag
 
 

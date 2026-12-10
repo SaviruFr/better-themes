@@ -1,6 +1,6 @@
 import "../styles/globals.css";
 
-import { ThemeProvider } from "better-themes/rsc";
+import { ThemeProvider } from "better-themes";
 import type { ReactNode } from "react";
 
 type RootLayoutProps = { children: ReactNode };

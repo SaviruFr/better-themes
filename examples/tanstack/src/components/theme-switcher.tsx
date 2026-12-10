@@ -1,5 +1,5 @@
 import { useHydrated } from "@tanstack/react-router";
-import { useTheme } from "better-themes/rsc";
+import { useTheme } from "better-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";

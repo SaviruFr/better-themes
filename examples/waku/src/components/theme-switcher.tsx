@@ -1,5 +1,5 @@
 "use client";
-import { useTheme } from "better-themes/rsc";
+import { useTheme } from "better-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
