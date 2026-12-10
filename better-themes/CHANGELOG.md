@@ -1,5 +1,11 @@
 # better-themes
 
+## 1.1.2
+
+### Patch Changes
+
+- [#128](https://github.com/SaviruFr/better-themes/pull/128) [`000dedc`](https://github.com/SaviruFr/better-themes/commit/000dedc20ef4a503894cda0b3e44382c7df21f1d) Thanks [@SaviruFr](https://github.com/SaviruFr)! - Escape the inline theme script so props like `forcedTheme` can't inject code, and ignore stored values that aren't in `themes` or `value` (falls back to `defaultTheme`). Also: add `nonce` to the `disableTransitionOnChange` style, don't crash without `matchMedia`, keep `systemTheme` and `setTheme` up to date, and stop writing storage back on cross-tab sync.
+
 ## 1.1.1
 
 ### Patch Changes
