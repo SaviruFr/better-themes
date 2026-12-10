@@ -164,8 +164,11 @@ const Theme = ({
 
 	const handleMediaQuery = useCallback(
 		(event: MediaQueryListEvent | MediaQueryList) => {
+			if (!enableSystem) {
+				return;
+			}
 			setSystemTheme(getSystemTheme(event));
-			if (theme === "system" && enableSystem && !forcedTheme) {
+			if (theme === "system" && !forcedTheme) {
 				applyTheme("system");
 			}
 		},

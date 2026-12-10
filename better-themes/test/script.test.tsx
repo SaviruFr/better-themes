@@ -168,12 +168,13 @@ describe("script injection", () => {
 		["themes", { themes: ["light", payload] }],
 		["value", { value: { light: payload } }],
 	] as const)("%s cannot break out of the script tag", (_, props) => {
-		const { window, scripts } = loadPage(props as ThemeProviderProps);
+		const { window, scripts, errors } = loadPage(props as ThemeProviderProps);
 
 		expect((window as unknown as { __pwned?: boolean }).__pwned).toBe(
 			undefined,
 		);
 		expect(scripts).toHaveLength(1);
+		expect(errors.filter((e) => e instanceof window.SyntaxError)).toEqual([]);
 	});
 
 	test("escaped values still round-trip intact", () => {
