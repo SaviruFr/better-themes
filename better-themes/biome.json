@@ -8,6 +8,6 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**/src/**/*", "!dist/**/*", "!node_modules/**/*"]
+    "includes": ["**/src/**/*", "**/test/**/*", "vitest.config.ts", "!dist/**/*", "!node_modules/**/*"]
   }
 }

@@ -56,24 +56,27 @@ export const script = (
 	}
 
 	function resolveSystemTheme() {
-		return window.matchMedia("(prefers-color-scheme: dark)").matches
+		return typeof window.matchMedia === "function" &&
+			window.matchMedia("(prefers-color-scheme: dark)").matches
 			? "dark"
 			: "light";
 	}
 
 	function getStoredTheme() {
+		let stored: string | null = null;
 		try {
-			switch (storageConfig) {
-				case "localStorage":
-					return localStorage.getItem(storageKey);
-				case "sessionStorage":
-					return sessionStorage.getItem(storageKey);
-				default:
-					return localStorage.getItem(storageKey);
-			}
-		} catch {
-			return null;
-		}
+			stored =
+				window[
+					storageConfig === "sessionStorage" ? "sessionStorage" : "localStorage"
+				].getItem(storageKey);
+		} catch {}
+		// Storage is user-writable, so only trust known theme names
+		return stored &&
+			(themes.includes(stored) ||
+				(value && Object.keys(value).includes(stored)) ||
+				(enableSystem && stored === "system"))
+			? stored
+			: null;
 	}
 
 	if (forcedTheme) {
