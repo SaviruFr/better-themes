@@ -6,10 +6,11 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { script } from "./script";
-import { createStorageAdapter } from "./storage";
+import { createStorageAdapter, type StorageInterface } from "./storage";
 import type { ThemeProviderProps, UseThemeProps } from "./types";
 
 const colorSchemes = ["light", "dark"];
@@ -55,9 +56,20 @@ const Theme = ({
 		[storage],
 	);
 
+	const isKnownTheme = (name: string) =>
+		themes.includes(name) || (enableSystem && name === "system");
+
 	const [theme, setThemeState] = useState(() =>
-		getTheme(storageKey, defaultTheme, storageAdapter),
+		getTheme(storageKey, defaultTheme, storageAdapter, isKnownTheme),
 	);
+	const [systemTheme, setSystemTheme] = useState(() => getSystemTheme());
+	// Lets setTheme stay stable and chain updaters within one batch
+	const themeRef = useRef(theme);
+
+	const commitTheme = useCallback((next: string) => {
+		themeRef.current = next;
+		setThemeState(next);
+	}, []);
 
 	const applyClassAttribute = useCallback(
 		(name: string | undefined, attrValues: string[]) => {
@@ -122,7 +134,7 @@ const Theme = ({
 			const resolved =
 				nextTheme === "system" && enableSystem ? getSystemTheme() : nextTheme;
 
-			const enable = disableTransitionOnChange ? disableAnimation() : null;
+			const enable = disableTransitionOnChange ? disableAnimation(nonce) : null;
 
 			applyAttributesToDOM(resolved);
 			applyColorScheme(resolved);
@@ -132,6 +144,7 @@ const Theme = ({
 		[
 			enableSystem,
 			disableTransitionOnChange,
+			nonce,
 			applyAttributesToDOM,
 			applyColorScheme,
 		],
@@ -140,16 +153,18 @@ const Theme = ({
 	const setTheme = useCallback(
 		(newValue: React.SetStateAction<string>) => {
 			const newTheme =
-				typeof newValue === "function" ? newValue(theme ?? "") : newValue;
-			setThemeState(newTheme);
-
+				typeof newValue === "function"
+					? newValue(themeRef.current ?? "")
+					: newValue;
+			commitTheme(newTheme);
 			storageAdapter.setItem(storageKey, newTheme);
 		},
-		[theme, storageKey, storageAdapter],
+		[commitTheme, storageKey, storageAdapter],
 	);
 
 	const handleMediaQuery = useCallback(
-		(_event: MediaQueryListEvent | MediaQueryList) => {
+		(event: MediaQueryListEvent | MediaQueryList) => {
+			setSystemTheme(getSystemTheme(event));
 			if (theme === "system" && enableSystem && !forcedTheme) {
 				applyTheme("system");
 			}
@@ -158,16 +173,19 @@ const Theme = ({
 	);
 
 	useEffect(() => {
-		if (isServer) {
+		if (isServer || !window.matchMedia) {
 			return;
 		}
 
 		const media = window.matchMedia(MEDIA);
-
-		// Intentionally use deprecated listener methods to support iOS 13 and older browsers
-		media.addListener(handleMediaQuery);
 		handleMediaQuery(media);
 
+		// Safari < 14 only has addListener
+		if (media.addEventListener) {
+			media.addEventListener("change", handleMediaQuery);
+			return () => media.removeEventListener("change", handleMediaQuery);
+		}
+		media.addListener(handleMediaQuery);
 		return () => media.removeListener(handleMediaQuery);
 	}, [handleMediaQuery]);
 
@@ -176,7 +194,6 @@ const Theme = ({
 			return;
 		}
 
-		// For localStorage and sessionStorage
 		const handleStorage = (e: StorageEvent) => {
 			if (
 				e.key !== storageKey ||
@@ -186,13 +203,20 @@ const Theme = ({
 				return;
 			}
 
-			const newTheme = e.newValue || defaultTheme;
-			setTheme(newTheme);
+			const known =
+				e.newValue &&
+				(themes.includes(e.newValue) ||
+					(enableSystem && e.newValue === "system"));
+			if (e.newValue && !known) {
+				return;
+			}
+			// The other tab already wrote storage; writing again would recreate a cleared key
+			commitTheme(e.newValue || defaultTheme);
 		};
 
 		window.addEventListener("storage", handleStorage);
 		return () => window.removeEventListener("storage", handleStorage);
-	}, [defaultTheme, setTheme, storageKey, storage]);
+	}, [commitTheme, defaultTheme, enableSystem, storage, storageKey, themes]);
 
 	useEffect(() => {
 		applyTheme(forcedTheme ?? theme);
@@ -204,11 +228,9 @@ const Theme = ({
 			setTheme,
 			forcedTheme,
 			themes: enableSystem ? [...themes, "system"] : themes,
-			systemTheme: enableSystem
-				? (getSystemTheme() as "dark" | "light")
-				: undefined,
+			systemTheme: enableSystem ? systemTheme : undefined,
 		}),
-		[theme, forcedTheme, enableSystem, themes, setTheme],
+		[theme, forcedTheme, enableSystem, themes, setTheme, systemTheme],
 	);
 
 	return (
@@ -259,7 +281,10 @@ const ThemeScript = memo(
 			value,
 			enableSystem,
 			enableColorScheme,
-		]).slice(1, -1);
+		])
+			.slice(1, -1)
+			// Props can come from user input; stop "</script>" closing the tag
+			.replace(/</g, "\\u003c");
 
 		return (
 			<script
@@ -276,28 +301,22 @@ const ThemeScript = memo(
 
 const getTheme = (
 	key: string,
-	fallback?: string,
-	storageAdapter?: ReturnType<typeof createStorageAdapter>,
+	fallback: string,
+	storageAdapter: StorageInterface,
+	isKnownTheme: (name: string) => boolean,
 ) => {
 	if (isServer) {
 		return fallback;
 	}
-	let theme: string | undefined;
-	try {
-		if (storageAdapter) {
-			theme = storageAdapter.getItem(key) || undefined;
-		} else {
-			// Fallback to localStorage for backward compatibility
-			theme = localStorage.getItem(key) || undefined;
-		}
-	} catch {
-		// Storage might not be available
-	}
-	return theme || fallback;
+	const stored = storageAdapter.getItem(key);
+	return stored && isKnownTheme(stored) ? stored : fallback;
 };
 
-const disableAnimation = () => {
+const disableAnimation = (nonce?: string) => {
 	const css = document.createElement("style");
+	if (nonce) {
+		css.setAttribute("nonce", nonce);
+	}
 	css.appendChild(
 		document.createTextNode(
 			"*,*::before,*::after{-webkit-transition:none!important;-moz-transition:none!important;-o-transition:none!important;-ms-transition:none!important;transition:none!important}",
@@ -314,14 +333,13 @@ const disableAnimation = () => {
 	};
 };
 
-const getSystemTheme = (e?: MediaQueryList | MediaQueryListEvent) => {
-	if (isServer) {
+const getSystemTheme = (
+	e?: MediaQueryList | MediaQueryListEvent,
+): "dark" | "light" => {
+	if (isServer || (!e && !window.matchMedia)) {
 		return "light";
 	}
-	const event = e ?? window.matchMedia(MEDIA);
-	const isDark = event.matches;
-	const systemTheme = isDark ? "dark" : "light";
-	return systemTheme;
+	return (e ?? window.matchMedia(MEDIA)).matches ? "dark" : "light";
 };
 
 export type { StorageInterface } from "./storage";
