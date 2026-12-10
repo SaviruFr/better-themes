@@ -605,6 +605,31 @@ describe("storage events (other tabs)", () => {
 		expect(html().className).toBe("light");
 	});
 
+	test("unrelated events don't touch storage, which may throw when blocked", () => {
+		renderTheme();
+		const errors: unknown[] = [];
+		const onError = (e: ErrorEvent) => errors.push(e.error);
+		window.addEventListener("error", onError);
+		const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+		Object.defineProperty(window, "localStorage", {
+			configurable: true,
+			get() {
+				throw new DOMException("denied", "SecurityError");
+			},
+		});
+
+		try {
+			act(() => fireStorageEvent("unrelated", "x", sessionStorage));
+		} finally {
+			if (original) {
+				Object.defineProperty(window, "localStorage", original);
+			}
+			window.removeEventListener("error", onError);
+		}
+
+		expect(errors).toEqual([]);
+	});
+
 	test("does not resubscribe when themes is an inline array", () => {
 		const add = vi.spyOn(window, "addEventListener");
 		const { rerender } = render(

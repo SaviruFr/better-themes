@@ -204,9 +204,12 @@ const Theme = ({
 		}
 
 		const handleStorage = (e: StorageEvent) => {
-			const area = storage === "sessionStorage" ? sessionStorage : localStorage;
 			// key is null when the other tab called storage.clear()
-			if (e.storageArea !== area || (e.key !== null && e.key !== storageKey)) {
+			if (e.key !== null && e.key !== storageKey) {
+				return;
+			}
+			const area = storage === "sessionStorage" ? sessionStorage : localStorage;
+			if (e.storageArea !== area) {
 				return;
 			}
 			if (e.newValue && !isKnownThemeRef.current(e.newValue)) {
