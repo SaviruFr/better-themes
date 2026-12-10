@@ -1,5 +1,11 @@
 # better-themes
 
+## 1.2.0
+
+### Minor Changes
+
+- [#132](https://github.com/SaviruFr/better-themes/pull/132) [`f531123`](https://github.com/SaviruFr/better-themes/commit/f531123e271dd10361474cabcf5cb9dc5dc87c56) Thanks [@SaviruFr](https://github.com/SaviruFr)! - Add `"use client"` to the root entry so `better-themes` works in React Server Components, and deprecate `better-themes/rsc`
+
 ## 1.1.2
 
 ### Patch Changes
