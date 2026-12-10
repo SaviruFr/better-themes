@@ -58,8 +58,8 @@ jobs:
                   VERSION=$(jq -r '.version' better-themes/package.json)
 
                   ON_NPM=false
-                  for _ in 1 2 3 4 5; do
-                    if [ "$(npm view "${NAME}@${VERSION}" version 2>/dev/null)" = "$VERSION" ]; then
+                  for _ in $(seq 1 18); do
+                    if curl -fsS -H "Cache-Control: no-cache" "https://registry.npmjs.org/${NAME}/${VERSION}" >/dev/null 2>&1; then
                       ON_NPM=true
                       break
                     fi
