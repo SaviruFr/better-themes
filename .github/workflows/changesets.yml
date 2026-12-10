@@ -52,15 +52,30 @@ jobs:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Create GitHub Release
-              if: steps.changesets.outputs.published == 'true'
+              if: steps.changesets.outputs.hasChangesets == 'false'
               run: |
-                  VERSION=$(echo '${{ steps.changesets.outputs.publishedPackages }}' | jq -r '.[0].version // empty')
-                  if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
-                    echo "Error: No valid version found in publishedPackages"
-                    exit 1
+                  NAME=$(jq -r '.name' better-themes/package.json)
+                  VERSION=$(jq -r '.version' better-themes/package.json)
+
+                  ON_NPM=false
+                  for _ in 1 2 3 4 5; do
+                    if [ "$(npm view "${NAME}@${VERSION}" version 2>/dev/null)" = "$VERSION" ]; then
+                      ON_NPM=true
+                      break
+                    fi
+                    sleep 10
+                  done
+                  if [ "$ON_NPM" != true ]; then
+                    echo "${NAME}@${VERSION} is not on npm, skipping release"
+                    exit 0
                   fi
 
-                  VERSION_ESCAPED=$(echo "$VERSION" | sed 's/\./\\./g')
+                  if gh release view "v${VERSION}" >/dev/null 2>&1; then
+                    echo "Release v${VERSION} already exists, skipping"
+                    exit 0
+                  fi
+
+                  VERSION_ESCAPED="${VERSION//./\\.}"
 
                   NOTES=$(awk '/^## '"$VERSION_ESCAPED"'/{flag=1; next} /^## /{flag=0} flag' better-themes/CHANGELOG.md)
 
@@ -69,12 +84,12 @@ jobs:
                     gh release create "v${VERSION}" \
                       --title "v${VERSION}" \
                       --generate-notes \
-                      --target main
+                      --target "$GITHUB_SHA"
                   else
                     gh release create "v${VERSION}" \
                       --title "v${VERSION}" \
                       --notes "$NOTES" \
-                      --target main
+                      --target "$GITHUB_SHA"
                   fi
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
