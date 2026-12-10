@@ -128,6 +128,34 @@ describe("inline script (first paint)", () => {
 		expect(html.style.colorScheme).toBe("dark");
 	});
 
+	test("accepts themes that only appear as value keys", () => {
+		const { html } = loadPage(
+			{ value: { light: "is-light", dark: "is-dark", pink: "is-pink" } },
+			{ local: { theme: "pink" } },
+		);
+
+		expect(html.className).toBe("is-pink");
+	});
+
+	test("inherited object keys are not treated as value keys", () => {
+		const { html, errors } = loadPage(
+			{ value: { light: "is-light", dark: "is-dark" }, defaultTheme: "dark" },
+			{ local: { theme: "constructor" } },
+		);
+
+		expect(errors).toEqual([]);
+		expect(html.className).toBe("is-dark");
+	});
+
+	test("an unsupported storage value falls back to localStorage, like the provider", () => {
+		const { html } = loadPage(
+			{ storage: "cookie" } as unknown as ThemeProviderProps,
+			{ local: { theme: "dark" } },
+		);
+
+		expect(html.className).toBe("dark");
+	});
+
 	test("falls back to defaultTheme when storage is blocked", () => {
 		const { html, errors } = loadPage(
 			{ defaultTheme: "dark" },

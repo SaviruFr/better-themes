@@ -57,7 +57,13 @@ const Theme = ({
 	);
 
 	const isKnownTheme = (name: string) =>
-		themes.includes(name) || (enableSystem && name === "system");
+		themes.includes(name) ||
+		(!!value && Object.keys(value).includes(name)) ||
+		(enableSystem && name === "system");
+	const isKnownThemeRef = useRef(isKnownTheme);
+	useEffect(() => {
+		isKnownThemeRef.current = isKnownTheme;
+	});
 
 	const [theme, setThemeState] = useState(() =>
 		getTheme(storageKey, defaultTheme, storageAdapter, isKnownTheme),
@@ -168,7 +174,7 @@ const Theme = ({
 				return;
 			}
 			setSystemTheme(getSystemTheme(event));
-			if (theme === "system" && !forcedTheme) {
+			if ((forcedTheme ?? theme) === "system") {
 				applyTheme("system");
 			}
 		},
@@ -198,19 +204,12 @@ const Theme = ({
 		}
 
 		const handleStorage = (e: StorageEvent) => {
-			if (
-				e.key !== storageKey ||
-				e.storageArea !==
-					(storage === "localStorage" ? localStorage : sessionStorage)
-			) {
+			const area = storage === "sessionStorage" ? sessionStorage : localStorage;
+			// key is null when the other tab called storage.clear()
+			if (e.storageArea !== area || (e.key !== null && e.key !== storageKey)) {
 				return;
 			}
-
-			const known =
-				e.newValue &&
-				(themes.includes(e.newValue) ||
-					(enableSystem && e.newValue === "system"));
-			if (e.newValue && !known) {
+			if (e.newValue && !isKnownThemeRef.current(e.newValue)) {
 				return;
 			}
 			// The other tab already wrote storage; writing again would recreate a cleared key
@@ -219,7 +218,7 @@ const Theme = ({
 
 		window.addEventListener("storage", handleStorage);
 		return () => window.removeEventListener("storage", handleStorage);
-	}, [commitTheme, defaultTheme, enableSystem, storage, storageKey, themes]);
+	}, [commitTheme, defaultTheme, storage, storageKey]);
 
 	useEffect(() => {
 		applyTheme(forcedTheme ?? theme);

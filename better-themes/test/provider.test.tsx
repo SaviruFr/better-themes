@@ -217,6 +217,28 @@ describe("storage", () => {
 			expect(html().className).toBe("light");
 		});
 
+		test("themes that only appear as value keys are accepted", () => {
+			localStorage.setItem("theme", "pink");
+
+			const { result } = renderTheme({
+				value: { light: "is-light", dark: "is-dark", pink: "is-pink" },
+			});
+
+			expect(result.current.theme).toBe("pink");
+			expect(html().className).toBe("is-pink");
+		});
+
+		test("inherited object keys are not treated as value keys", () => {
+			localStorage.setItem("theme", "toString");
+
+			const { result } = renderTheme({
+				value: { light: "is-light", dark: "is-dark" },
+				defaultTheme: "light",
+			});
+
+			expect(result.current.theme).toBe("light");
+		});
+
 		test("custom themes listed in themes are accepted", () => {
 			localStorage.setItem("theme", "pink");
 
@@ -335,10 +357,13 @@ describe("forcedTheme", () => {
 	});
 
 	test('forcedTheme="system" follows the OS', () => {
-		installMatchMedia("dark");
+		const media = installMatchMedia("dark");
 		renderTheme({ forcedTheme: "system" });
-
 		expect(html().className).toBe("dark");
+
+		act(() => media.setSystemTheme("light"));
+
+		expect(html().className).toBe("light");
 	});
 });
 
@@ -567,6 +592,35 @@ describe("storage events (other tabs)", () => {
 
 		expect(result.current.theme).toBe("system");
 		expect(localStorage.getItem("theme")).toBeNull();
+	});
+
+	test("localStorage.clear() in another tab falls back to defaultTheme", () => {
+		localStorage.setItem("theme", "dark");
+		const { result } = renderTheme({ defaultTheme: "light" });
+
+		localStorage.clear();
+		act(() => fireStorageEvent(null, null));
+
+		expect(result.current.theme).toBe("light");
+		expect(html().className).toBe("light");
+	});
+
+	test("does not resubscribe when themes is an inline array", () => {
+		const add = vi.spyOn(window, "addEventListener");
+		const { rerender } = render(
+			<ThemeProvider themes={["light", "dark"]}>
+				<ThemeOutput />
+			</ThemeProvider>,
+		);
+		rerender(
+			<ThemeProvider themes={["light", "dark"]}>
+				<ThemeOutput />
+			</ThemeProvider>,
+		);
+
+		expect(add.mock.calls.filter(([type]) => type === "storage")).toHaveLength(
+			1,
+		);
 	});
 
 	test("ignores invalid values written by another tab", () => {

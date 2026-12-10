@@ -65,11 +65,16 @@ export const script = (
 	function getStoredTheme() {
 		let stored: string | null = null;
 		try {
-			stored = window[storageConfig].getItem(storageKey);
+			stored =
+				window[
+					storageConfig === "sessionStorage" ? "sessionStorage" : "localStorage"
+				].getItem(storageKey);
 		} catch {}
 		// Storage is user-writable, so only trust known theme names
 		return stored &&
-			(themes.includes(stored) || (enableSystem && stored === "system"))
+			(themes.includes(stored) ||
+				(value && Object.keys(value).includes(stored)) ||
+				(enableSystem && stored === "system"))
 			? stored
 			: null;
 	}
