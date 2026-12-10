@@ -1,6 +1,6 @@
 import { RootProvider } from "fumadocs-ui/provider/next";
 import "./global.css";
-import { ThemeProvider } from "better-themes/rsc";
+import { ThemeProvider } from "better-themes";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 

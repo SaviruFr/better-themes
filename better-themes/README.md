@@ -35,10 +35,8 @@ Wrap your app with `ThemeProvider` at the root of your application.
 
 ### Next.js (App Router)
 
-For React Server Components, import from `better-themes/rsc`:
-
 ```tsx
-import { ThemeProvider } from "better-themes/rsc";
+import { ThemeProvider } from "better-themes";
 
 export default function RootLayout({
     children,

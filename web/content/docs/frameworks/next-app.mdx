@@ -44,7 +44,7 @@ icon: FileCode
 In `app/layout.tsx`, wrap your app with `ThemeProvider`:
 
 ```tsx title="app/layout.tsx"
-import { ThemeProvider } from "better-themes/rsc";
+import { ThemeProvider } from "better-themes";
 
 export default function RootLayout({
   children,
@@ -63,7 +63,6 @@ export default function RootLayout({
 }
 ```
 
-**Important:** Use the `/rsc` export for Next.js App Router to ensure proper server component compatibility.
 </Step>
 
 <Step>
@@ -80,7 +79,7 @@ Create a client component for theme switching:
 ```tsx title="components/theme-switcher.tsx"
 "use client";
 
-import { useTheme } from "better-themes/rsc";
+import { useTheme } from "better-themes";
 import { useEffect, useState } from "react";
 
 export function ThemeSwitcher() {
@@ -119,7 +118,7 @@ export default {
 ## Complete Example
 
 ```tsx title="app/layout.tsx"
-import { ThemeProvider } from "better-themes/rsc";
+import { ThemeProvider } from "better-themes";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export default function RootLayout({
@@ -143,7 +142,7 @@ export default function RootLayout({
 ```tsx title="components/theme-switcher.tsx"
 "use client";
 
-import { useTheme } from "better-themes/rsc";
+import { useTheme } from "better-themes";
 import { useEffect, useState } from "react";
 
 export function ThemeSwitcher() {
@@ -168,7 +167,6 @@ export function ThemeSwitcher() {
 
 ## Notes
 
-- Always use `better-themes/rsc` for Next.js App Router
 - Remember to add `suppressHydrationWarning` to the `<html>` tag
 - See the [SSR Guide](/docs/ssr) for more details on handling server-side rendering
 

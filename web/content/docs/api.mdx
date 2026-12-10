@@ -227,13 +227,3 @@ Mapping of theme names to HTML attribute values. Useful when you want different 
     {children}
 </ThemeProvider>
 ```
-
-## RSC Export
-
-For Next.js App Router and other React Server Components frameworks, use the `/rsc` export:
-
-```tsx title="layout.tsx"
-import { ThemeProvider, useTheme } from "better-themes/rsc";
-```
-
-This ensures proper server component compatibility. The API is identical to the main export.
