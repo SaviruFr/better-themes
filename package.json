@@ -4,7 +4,7 @@
 	"author": "SaviruFr",
 	"homepage": "https://better-themes.netlify.app",
 	"license": "MIT",
-	"packageManager": "pnpm@12.28.0",
+	"packageManager": "pnpm@12.29.0",
 	"scripts": {
 		"build": "turbo run build",
 		"build:package": "pnpm --filter 'better-themes' build",
