@@ -20,7 +20,7 @@
     "fumadocs-core": "16.20.1",
     "fumadocs-mdx": "14.2.6",
     "fumadocs-twoslash": "^4.0.6",
-    "fumadocs-ui": "16.20.1",
+    "fumadocs-ui": "16.20.4",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "react": "^19.3.1",
